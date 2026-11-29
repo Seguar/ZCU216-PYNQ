@@ -1,0 +1,15 @@
+[Unit]
+Description=Set eth0 MAC from the ZCU216 board EEPROM
+DefaultDependencies=no
+After=systemd-udevd.service sys-subsystem-net-devices-eth0.device systemd-modules-load.service
+Wants=sys-subsystem-net-devices-eth0.device
+Before=network-pre.target ifupdown-pre.service networking.service
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/zcu216-eeprom-mac
+RemainAfterExit=yes
+
+[Install]
+WantedBy=network-pre.target
