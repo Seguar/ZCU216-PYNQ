@@ -16,7 +16,7 @@ This is a **bring-your-own-application-overlay** image port. The historical 2023
 
 ## Image download
 
-The [rc2 pre-release](https://github.com/Seguar/ZCU216-PYNQ/releases/tag/v4.0.0-zcu216.1-rc2) contains the compressed image, `SHA256SUMS`, validation results and package inventory. Verify the download, extract the raw image, and verify its checksum before writing a 16 GB or larger SD card. Verify a readback of the exact raw image length listed in the release manifest. **Hardware validation of rc2 is pending.**
+The [rc3 pre-release](https://github.com/Seguar/ZCU216-PYNQ/releases/tag/v4.0.0-zcu216.1-rc3) contains the compressed image, `SHA256SUMS`, validation results and package inventory. Verify the download, extract the raw image, and verify its checksum before writing a 16 GB or larger SD card. Verify a readback of the exact raw image length listed in the release manifest. **Hardware validation of rc3 is pending.**
 
 The [rc1 image](https://github.com/Seguar/ZCU216-PYNQ/releases/tag/v4.0.0-zcu216.1-rc1) booted on a ZCU216 RevA from a 16 GB card. Its measured boot times and hardware results are in the [rc1 validation record](docs/validation.md#board-results-2026-11-29).
 
