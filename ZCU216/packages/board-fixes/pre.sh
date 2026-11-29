@@ -6,3 +6,4 @@ target=${1:?Offline target root required}
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 sudo install -m 0755 "$here/zcu216-eeprom-mac" "$target/usr/local/sbin/zcu216-eeprom-mac"
 sudo install -m 0644 "$here/zcu216-eeprom-mac.service" "$target/etc/systemd/system/zcu216-eeprom-mac.service"
+sudo install -m 0755 "$here/zcu216-pynq-patches.py" "$target/usr/local/sbin/zcu216-pynq-patches.py"
