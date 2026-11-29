@@ -16,7 +16,9 @@ This is a **bring-your-own-application-overlay** image port. The historical 2023
 
 ## Image download
 
-Download the compressed image and `SHA256SUMS` from the [experimental PYNQ 4 release](https://github.com/Seguar/ZCU216-PYNQ/releases/tag/v4.0.0-zcu216.1-rc1). Use a **16 GB or larger SD card**; the raw image is 8,268,021,760 bytes. The exact image passed offline filesystem, boot-artifact, device-tree and identity checks; ARM user-mode QEMU imports/math passed. It has since booted on a ZCU216 RevA from a 16 GB card (see [board results](docs/validation.md#board-results-2026-11-29)). Write the whole card and verify a read-back of exactly the image length before first boot: one USB card reader failed mid-write twice, while a built-in PCIe reader wrote and verified cleanly. The release includes provenance, package inventory, kernel configuration and resolved EDF revisions.
+The [rc2 pre-release](https://github.com/Seguar/ZCU216-PYNQ/releases/tag/v4.0.0-zcu216.1-rc2) contains the compressed image, `SHA256SUMS`, validation results and package inventory. Verify the download, extract the raw image, and verify its checksum before writing a 16 GB or larger SD card. Verify a readback of the exact raw image length listed in the release manifest. **Hardware validation of rc2 is pending.**
+
+The [rc1 image](https://github.com/Seguar/ZCU216-PYNQ/releases/tag/v4.0.0-zcu216.1-rc1) booted on a ZCU216 RevA from a 16 GB card. Its measured boot times and hardware results are in the [rc1 validation record](docs/validation.md#board-results-2026-11-29).
 
 ## Build
 
@@ -43,7 +45,7 @@ Default output: `PYNQ/sdbuild/output/ZCU216-4.0.0.img`. See [build details](docs
 
 ## Board findings (rc1)
 
-Measured on one ZCU216 RevA with CLK104 and XM650 fitted, booted from SD on 2026-11-29. These are open in rc1 and planned for the next image.
+Measured on one ZCU216 RevA with CLK104 and XM650 fitted, booted from SD on 2026-11-29. The rc2 image includes fixes for the Ethernet MAC, shell environment, hardware clock utility, firewall backend and PAM configuration.
 
 | Finding | Workaround on rc1 |
 |---|---|
