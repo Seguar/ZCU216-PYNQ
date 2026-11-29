@@ -1,0 +1,30 @@
+#!/bin/sh
+# Set eth0 to the first MAC address stored in the ZCU216 board EEPROM.
+# EEPROM layout seen on the board (Xilinx ZCU2xx format "1.3"):
+#   0x00 board name ("ZCU216"), 0x20 format "1.3", 0x23.. four MACs of 6 bytes.
+# U-Boot does not parse this format and falls back to a random MAC.
+set -eu
+dev=""
+for i in $(seq 1 50); do
+    for e in /sys/bus/i2c/devices/*/eeprom; do
+        [ -r "$e" ] || continue
+        if [ "$(head -c 6 "$e" 2>/dev/null)" = "ZCU216" ] && \
+           [ "$(dd if="$e" bs=1 skip=32 count=3 2>/dev/null)" = "1.3" ]; then
+            dev="$e"; break 2
+        fi
+    done
+    sleep 0.2
+done
+[ -n "$dev" ] || { echo "zcu216-eeprom-mac: board EEPROM not found, keeping current MAC"; exit 0; }
+mac=$(od -An -tx1 -j 35 -N 6 "$dev" | tr -s ' ' ':' | sed 's/^://; s/:$//')
+case "$mac" in
+    00:0a:35:*) ;;
+    *) echo "zcu216-eeprom-mac: unexpected MAC '$mac' in $dev, keeping current MAC"; exit 0 ;;
+esac
+cur=$(cat /sys/class/net/eth0/address)
+[ "$cur" = "$mac" ] && { echo "zcu216-eeprom-mac: eth0 already $mac"; exit 0; }
+up=0; ip link show eth0 | grep -q ',UP' && up=1
+[ $up = 1 ] && ip link set dev eth0 down
+ip link set dev eth0 address "$mac"
+[ $up = 1 ] && ip link set dev eth0 up
+echo "zcu216-eeprom-mac: eth0 $cur -> $mac"
