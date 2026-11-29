@@ -15,3 +15,5 @@ update-alternatives --set ip6tables /usr/sbin/ip6tables-legacy
 apt-get clean
 # 4. pam_lastlog.so is absent on Ubuntu 24.04; drop the reference that logs an error.
 sed -i 's/^session\s\+optional\s\+pam_lastlog\.so/# &  # module absent on Ubuntu 24.04/' /etc/pam.d/login
+# 5. Patches to installed PYNQ files (PL dict_views cache, selftest Jupyter wait).
+python3 /usr/local/sbin/zcu216-pynq-patches.py
