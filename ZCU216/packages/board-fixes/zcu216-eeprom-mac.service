@@ -3,7 +3,9 @@ Description=Set eth0 MAC from the ZCU216 board EEPROM
 DefaultDependencies=no
 After=systemd-udevd.service sys-subsystem-net-devices-eth0.device systemd-modules-load.service
 Wants=sys-subsystem-net-devices-eth0.device
-Before=network-pre.target ifupdown-pre.service networking.service
+# Must run before ifupdown brings eth0 up (allow-hotplug -> ifup@eth0.service),
+# so DHCP starts with the EEPROM MAC.
+Before=network-pre.target ifupdown-pre.service networking.service ifup@eth0.service
 Wants=network-pre.target
 
 [Service]
@@ -12,4 +14,4 @@ ExecStart=/usr/local/sbin/zcu216-eeprom-mac
 RemainAfterExit=yes
 
 [Install]
-WantedBy=network-pre.target
+WantedBy=sysinit.target

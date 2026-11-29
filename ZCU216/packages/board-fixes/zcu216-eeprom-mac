@@ -23,8 +23,14 @@ case "$mac" in
 esac
 cur=$(cat /sys/class/net/eth0/address)
 [ "$cur" = "$mac" ] && { echo "zcu216-eeprom-mac: eth0 already $mac"; exit 0; }
-up=0; ip link show eth0 | grep -q ',UP' && up=1
-[ $up = 1 ] && ip link set dev eth0 down
-ip link set dev eth0 address "$mac"
-[ $up = 1 ] && ip link set dev eth0 up
+if ip link show eth0 | grep -q ',UP'; then
+    # eth0 is already configured (ordering missed): take it down through
+    # ifupdown so the DHCP lease and default route are renewed with the new MAC.
+    echo "zcu216-eeprom-mac: eth0 already up, re-running ifupdown"
+    ifdown --force eth0 || ip link set dev eth0 down
+    ip link set dev eth0 address "$mac"
+    ifup eth0 || ip link set dev eth0 up
+else
+    ip link set dev eth0 address "$mac"
+fi
 echo "zcu216-eeprom-mac: eth0 $cur -> $mac"
