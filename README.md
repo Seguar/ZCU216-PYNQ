@@ -2,7 +2,7 @@
 
 ZCU216 board port targeting **PYNQ 4.0.0**, Ubuntu 24.04 / Python 3.12, and **AMD 2025.2 EDF**. PetaLinux is not used by the current build.
 
-**Status: experimental image built and checked offline; physical ZCU216 boot/RF validation remains pending.** The old deployed PYNQ 3.0.1 beamforming installation and its recovered clock files remain documented under [runtime/beamforming](runtime/beamforming/README.md).
+**Status: the experimental rc1 image boots on a ZCU216 RevA (2026-11-29): SD boot to login in 28 s, PYNQ self-test 8 of 9, Jupyter and XRT working. No bitstream has been loaded yet, and RF clocking, converters and MTS remain unverified.** See [board results](docs/validation.md#board-results-2026-11-29) and the [findings below](#board-findings-rc1). The old deployed PYNQ 3.0.1 beamforming installation and its recovered clock files remain documented under [runtime/beamforming](runtime/beamforming/README.md).
 
 ## Current port
 
@@ -16,7 +16,7 @@ This is a **bring-your-own-application-overlay** image port. The historical 2023
 
 ## Image download
 
-Download the compressed image and `SHA256SUMS` from the [experimental PYNQ 4 release](https://github.com/Seguar/ZCU216-PYNQ/releases/tag/v4.0.0-zcu216.1-rc1). Use a **16 GB or larger SD card**; the raw image is 8,268,021,760 bytes. The exact image passed offline filesystem, boot-artifact, device-tree and identity checks; ARM user-mode QEMU imports/math passed. It has **not** been boot-tested on the physical board. The release includes provenance, package inventory, kernel configuration and resolved EDF revisions.
+Download the compressed image and `SHA256SUMS` from the [experimental PYNQ 4 release](https://github.com/Seguar/ZCU216-PYNQ/releases/tag/v4.0.0-zcu216.1-rc1). Use a **16 GB or larger SD card**; the raw image is 8,268,021,760 bytes. The exact image passed offline filesystem, boot-artifact, device-tree and identity checks; ARM user-mode QEMU imports/math passed. It has since booted on a ZCU216 RevA from a 16 GB card (see [board results](docs/validation.md#board-results-2026-11-29)). Write the whole card and verify a read-back of exactly the image length before first boot: one USB card reader failed mid-write twice, while a built-in PCIe reader wrote and verified cleanly. The release includes provenance, package inventory, kernel configuration and resolved EDF revisions.
 
 ## Build
 
@@ -40,6 +40,20 @@ For a complete image, put the official PYNQ 4.0.0 AArch64 rootfs and source dist
 ```
 
 Default output: `PYNQ/sdbuild/output/ZCU216-4.0.0.img`. See [build details](docs/build.md), [pinned inputs](docs/build-inputs.json) and [validation](docs/validation.md). Release assets are experimental until their exact image has passed fresh-card boot and scoped runtime tests.
+
+## Board findings (rc1)
+
+Measured on one ZCU216 RevA with CLK104 and XM650 fitted, booted from SD on 2026-11-29. These are open in rc1 and planned for the next image.
+
+| Finding | Workaround on rc1 |
+|---|---|
+| eth0 gets a random MAC on every boot. U-Boot prints `using random MAC address` because the board EEPROM MAC is not read, so a DHCP address can change after a reboot. | Find the board through the serial console (FT4232 port B, 115200 8N1; it logs in automatically) or the DHCP server after each reboot. The static alias 192.168.2.99/24 on eth0 is always present. |
+| `BOARD` is exported only for login shells, by `/etc/profile.d/boardname.sh`. `import xrfclk` then fails with `KeyError: 'BOARD'` in plain SSH commands and under `sudo`, and the `rfsoc_stack` self-test fails for the same reason. Jupyter is not affected. | Use `bash -l`, or set `BOARD=ZCU216` before running RF scripts. |
+| `hwclock` is not installed (on Ubuntu 24.04 it lives in `util-linux-extra`). | After NTP sync the kernel keeps the PS RTC set by itself. |
+| If the network blocks public NTP, the clock stays at the image build time and the RTC starts at 1970. | Add a drop-in such as `/etc/systemd/timesyncd.conf.d/50-local-ntp.conf` with `[Time]` and `NTP=<your NTP servers>`, then `sudo systemctl restart systemd-timesyncd`, and check `timedatectl`. |
+| The kernel has no nf_tables support (`CONFIG_IP_NF_IPTABLES=y` only), while Ubuntu 24.04 defaults `iptables` to the nft backend. Tools that install firewall rules, such as VPN clients, fail with `Could not fetch rule set generation id`. | `sudo update-alternatives --set iptables /usr/sbin/iptables-legacy` and the same for `ip6tables`, then restart the affected service. |
+| zocl logs `IRQ index 8 not found` and `Failed to initialize the cma mem reserved nodes`. | Under review. The XRT device opens and 512 MiB of CMA is free. It will be checked again with the first overlay and buffer allocation. |
+| U-Boot reports `No Valid Environment` and SATA link timeouts. The kernel misses `regulatory.db` and `rsmu8A34xxx.bin`, and PAM misses `pam_lastlog.so`. | Harmless. U-Boot runs from its built-in environment; do not `saveenv`. |
 
 ## Existing beamforming deployment
 
