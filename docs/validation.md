@@ -20,6 +20,31 @@ Fresh-card boot, the PYNQ self-test and Jupyter have since passed on the board (
 
 No running board or RFSoC configuration was changed. See `validation.json` for the machine-readable status.
 
+## rc4 board results (2026-11-30)
+
+**Test.** Fresh-card boot of the exact rc4 image on the same ZCU216 RevA (CLK104 and XM650 fitted), the PYNQ checks, the rc4 PL-state fix, a warm reboot, and one load of an RF evaluation overlay (all 16 DACs and 16 ADCs, CLK104 SSMP clock route).
+
+**How.** The raw image was written to the board's 16 GB microSD as a whole device: 8,188,329,984 bytes at 21.6 MB/s, read back at 99.1 MB/s. The SHA-256 of the read-back equals the release value `a93b1b06…53e9`. The board booted from SD and was checked over SSH. The overlay was loaded after a reboot with the PL empty. The bitstream and HWH SHA-256 were checked first.
+
+**Results (measured).**
+
+- Boot: kernel 4.2 s and userspace 71.9 s on the first boot (root partition resize and SSH host-key generation). Board commit `5aa96a3`, PynqLinux 4.0.0. The root partition grew to 15 GB.
+- Network: `zcu216-eeprom-mac` finished at 10.47 s, before `ifup@eth0` at 10.51 s. eth0 carries the board's EEPROM MAC (Xilinx OUI), the default route is present, and systemd reports 0 failed units.
+- Self-test: 9 of 9. After a warm reboot it passed 9 of 9 at 1 min uptime; on rc3 it needed about 95 s.
+- PL-state fix: the installed `pynq/pl.py` has the `getattr(cls, "_dict_view_cache", None)` fallback. With a corrupt `_current_metadata.pkl`, two `PL.dict_views` reads returned `None` without `AttributeError`, and the clear script exited 0. `clear_pl_statefile.service` succeeded on every boot, including after an overlay load.
+- Warm reboot: MAC ordering, default route, NTP and the self-test all repeated.
+- RF overlay (one cold load):
+  - all 8 converter tiles reached state 15;
+  - DAC PLLs at 9.850 GS/s, ADC at 2.500 GS/s;
+  - CLK104 locked;
+  - both PL DDR4 banks calibrated;
+  - ADC multi-tile sync status 0, latency 64 on all four tiles;
+  - DAC multi-tile sync status 0, latency 336 on all four tiles.
+
+The cold power-off RTC test and the RF loopback measurements (16-channel XM650 map, levels, 3–6.5 GHz sweep, drift) were run on rc3, whose image differs from rc4 only in the two PYNQ patches. Results are on the [ZCU216 bring-up page](https://seguar.github.io/zcu216-bringup/).
+
+**Conclusions.** rc4 passes every check rc3 passed and fixes the rc3 `clear_pl_statefile` failure. It is promoted from pre-release to release. Remaining work is RF characterisation (relative phase, a full overnight drift run, other loopback cards), not image faults.
+
 ## Board results (2026-11-29)
 
 **Test.** First boot of the exact rc1 image on a ZCU216 RevA (XCZU49DR, 4 GiB PS DDR4) with CLK104 and XM650 fitted, then the PYNQ functional checks. No bitstream was loaded.

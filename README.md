@@ -2,7 +2,7 @@
 
 ZCU216 board port targeting **PYNQ 4.0.0**, Ubuntu 24.04 / Python 3.12, and **AMD 2025.2 EDF**. PetaLinux is not used by the current build.
 
-**Status: the experimental rc1 image boots on a ZCU216 RevA (2026-11-29): SD boot to login in 28 s, PYNQ self-test 8 of 9, Jupyter and XRT working. No bitstream has been loaded yet, and RF clocking, converters and MTS remain unverified.** See [board results](docs/validation.md#board-results-2026-11-29) and the [findings below](#board-findings-rc1). The old deployed PYNQ 3.0.1 beamforming installation and its recovered clock files remain documented under [runtime/beamforming](runtime/beamforming/README.md).
+**Status: rc4 (v4.0.0-zcu216.1-rc4) is the current release and passed hardware validation on a ZCU216 RevA with CLK104 and XM650 (2026-11-30): fresh-card boot, EEPROM MAC before networking, self-test 9 of 9, warm and cold boots, and an RF evaluation overlay with all 8 converter tiles up, DAC 9.85 GS/s / ADC 2.5 GS/s and ADC + DAC multi-tile sync passing.** See [rc4 board results](docs/validation.md#rc4-board-results-2026-11-30), the earlier [rc1 board results](docs/validation.md#board-results-2026-11-29) and the [rc1 findings](#board-findings-rc1), all fixed in rc2–rc4. The old deployed PYNQ 3.0.1 beamforming installation and its recovered clock files remain documented under [runtime/beamforming](runtime/beamforming/README.md).
 
 ## Current port
 
@@ -16,7 +16,7 @@ This is a **bring-your-own-application-overlay** image port. The historical 2023
 
 ## Image download
 
-The [rc4 pre-release](https://github.com/Seguar/ZCU216-PYNQ/releases/tag/v4.0.0-zcu216.1-rc4) contains the compressed image, `SHA256SUMS`, validation results and package inventory. Verify the download, extract the raw image, and verify its checksum before writing a 16 GB or larger SD card. Verify a readback of the exact raw image length listed in the release manifest. **Hardware validation of rc4 is pending.**
+The [rc4 release](https://github.com/Seguar/ZCU216-PYNQ/releases/tag/v4.0.0-zcu216.1-rc4) contains the compressed image, `SHA256SUMS`, validation results and package inventory. Verify the download, extract the raw image, and verify its checksum before writing a 16 GB or larger SD card. Verify a readback of the exact raw image length listed in the release manifest. rc4 passed hardware validation; see the [rc4 board results](docs/validation.md#rc4-board-results-2026-11-30).
 
 The [rc1 image](https://github.com/Seguar/ZCU216-PYNQ/releases/tag/v4.0.0-zcu216.1-rc1) booted on a ZCU216 RevA from a 16 GB card. Its measured boot times and hardware results are in the [rc1 validation record](docs/validation.md#board-results-2026-11-29).
 
