@@ -1,6 +1,6 @@
 # Validation status
 
-Checked 2026-11-16 against PYNQ v4.0.0 and AMD 2025.2. A complete experimental image now exists and has passed offline checks. On 2026-11-29 it booted on a ZCU216 RevA; see [board results](#board-results-2026-11-29).
+Checked 2026-11-16 against PYNQ v4.0.0 and AMD 2025.2. The image passed offline checks, booted on a ZCU216 RevA on 2026-11-29 ([rc1 board results](#board-results-2026-11-29)), and release rc4 passed hardware validation on 2026-11-30 ([rc4 board results](#rc4-board-results-2026-11-30)).
 
 ## Test / how
 
@@ -16,7 +16,7 @@ SDTGen reports a fallback warning for `CONFIG.PSU__PSS_REF_CLK__FREQMHZ`; the re
 
 All EDF boot/kernel/zocl/kernel-devsrc builds and complete image assembly passed. The exact assembled image passed partition bounds, FAT/ext4 integrity, boot-file comparisons, final DTB, root identity, installed dependency commit and SSH service/socket ordering checks. PYNQ 4.0.0 and RFSoC libraries imported under ARM user-mode QEMU; NumPy sum(arange(1024)) returned 523776. Seven hardware-free source/cleanup tests passed. The final Linux map exposes 4095 MiB of the stock 4 GiB.
 
-Fresh-card boot, the PYNQ self-test and Jupyter have since passed on the board (below). Runtime allocation, overlay loading and RF/MTS operation remain **unverified**. See the experimental release for the image, exact hashes, package inventory, kernel configuration and resolved EDF revisions. Do not call this image RF-verified.
+Fresh-card boot, the PYNQ self-test, Jupyter, CMA allocation, overlay loading, CLK104 programming, all 16 DACs and 16 ADCs, and ADC/DAC MTS have since passed on the board (rc4 results below). RF performance figures (levels, sweeps, drift) are measured on the XM650 loopback and published on the [ZCU216 bring-up page](https://seguar.github.io/zcu216-bringup/); they describe that loopback setup, not a datasheet guarantee. The release holds the image, exact hashes, package inventory, kernel configuration and resolved EDF revisions.
 
 No running board or RFSoC configuration was changed. See `validation.json` for the machine-readable status.
 

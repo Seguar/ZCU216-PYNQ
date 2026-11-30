@@ -41,7 +41,7 @@ For a complete image, put the official PYNQ 4.0.0 AArch64 rootfs and source dist
 ./scripts/build.sh image  # complete SD image
 ```
 
-Default output: `PYNQ/sdbuild/output/ZCU216-4.0.0.img`. See [build details](docs/build.md), [pinned inputs](docs/build-inputs.json) and [validation](docs/validation.md). Release assets are experimental until their exact image has passed fresh-card boot and scoped runtime tests.
+Default output: `PYNQ/sdbuild/output/ZCU216-4.0.0.img`. See [build details](docs/build.md), [pinned inputs](docs/build-inputs.json) and [validation](docs/validation.md). A release is marked as such only after its exact image has passed fresh-card boot and the board tests; rc4 is the first.
 
 ## Board findings (rc1)
 
